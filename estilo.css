@@ -1,0 +1,50 @@
+:root {
+  --escuro: #1c2533;
+  --laranja: #e07a1f;
+  --claro: #f1f4f8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: -apple-system, "Segoe UI", Arial, sans-serif; background: var(--escuro); color: #fff; }
+
+.controles {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 20; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  width: min(560px, calc(100% - 24px));
+}
+.controles .linha {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  background: rgba(28, 37, 51, 0.85); padding: 8px 10px; border-radius: 14px; backdrop-filter: blur(6px);
+}
+.controles span { font-size: 13px; color: #c9d3e0; align-self: center; margin-right: 4px; }
+.controles button {
+  font: inherit; font-size: 14px; font-weight: 600; border: 0; border-radius: 10px;
+  padding: 9px 12px; min-height: 40px; background: #2a3547; color: #fff; cursor: pointer;
+}
+.controles button.ativo { background: var(--laranja); }
+
+.topo {
+  position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none;
+}
+.topo > * { pointer-events: auto; }
+.topo .titulo { background: rgba(28, 37, 51, 0.85); padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; }
+.topo a { color: #fff; background: rgba(28, 37, 51, 0.85); padding: 8px 12px; border-radius: 12px; text-decoration: none; font-size: 14px; }
+
+.aviso {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 15;
+  background: rgba(28, 37, 51, 0.9); padding: 16px 20px; border-radius: 14px; text-align: center; max-width: 80%;
+  font-size: 15px; line-height: 1.4;
+}
+.aviso.oculto { display: none; }
+
+.inicio { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.cartao { width: min(520px, 100%); }
+.cartao .rotulo { color: var(--laranja); font-weight: 700; font-size: 13px; letter-spacing: 2px; }
+.cartao h1 { font-size: 34px; margin: 8px 0 10px; line-height: 1.15; }
+.cartao p { color: #c9d3e0; line-height: 1.5; margin: 0 0 22px; }
+.cartao a.botao {
+  display: block; text-align: center; text-decoration: none; color: #fff; font-weight: 700; font-size: 17px;
+  padding: 16px; border-radius: 14px; margin-bottom: 12px; background: #2a3547;
+}
+.cartao a.botao.principal { background: var(--laranja); }
+.cartao small { color: #8fa3bf; display: block; margin-top: 18px; line-height: 1.5; }

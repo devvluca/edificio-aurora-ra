@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edifício Aurora em 3D</title>
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+} }
+</script>
+</head>
+<body>
+<div class="topo"><a href="index.html">← Início</a><div class="titulo">Modo 3D</div></div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { criarPredio, encaixeNaPlanta } from "./predio3d.js";
+import { criarControles } from "./controles.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const cena = new THREE.Scene();
+cena.background = new THREE.Color(0x1c2533);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.01, 50);
+camera.position.set(0.9, 1.0, 1.3);
+
+cena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 1.6);
+sol.position.set(1, 2, 1.5);
+cena.add(sol);
+
+const enc = await encaixeNaPlanta();
+const raiz = new THREE.Group();
+raiz.rotation.x = -Math.PI / 2;
+cena.add(raiz);
+
+const tex = await new THREE.TextureLoader().loadAsync("alvo_planta.png");
+tex.colorSpace = THREE.SRGBColorSpace;
+tex.anisotropy = 8;
+const papel = new THREE.Mesh(new THREE.PlaneGeometry(1, enc.proporcao), new THREE.MeshBasicMaterial({ map: tex }));
+raiz.add(papel);
+
+const predio = criarPredio();
+predio.grupo.scale.setScalar(enc.escala);
+predio.grupo.position.set(enc.x, enc.y, 0.001);
+raiz.add(predio.grupo);
+
+const controles = new OrbitControls(camera, renderer.domElement);
+controles.target.set(0, 0.15, 0);
+controles.enableDamping = true;
+controles.autoRotateSpeed = 1.2;
+controles.update();
+
+criarControles(predio, [["Girar", () => (controles.autoRotate = !controles.autoRotate)]]);
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(() => {
+  controles.update();
+  renderer.render(cena, camera);
+});
+</script>
+</body>
+</html>

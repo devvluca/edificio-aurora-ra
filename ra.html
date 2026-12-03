@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Edifício Aurora em RA</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  html, body { overflow: hidden; background: #000; }
+  #ar { position: fixed; inset: 0; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/renderers/CSS3DRenderer.js": "./vendor/CSS3DRenderer.js",
+  "mindar-image-three": "./vendor/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div class="topo"><a href="index.html">← Início</a><div class="titulo">Realidade aumentada</div></div>
+<div class="aviso" id="aviso">Abrindo a câmera…</div>
+<script type="module">
+import * as THREE from "three";
+import { MindARThree } from "mindar-image-three";
+import { criarPredio, encaixeNaPlanta } from "./predio3d.js";
+import { criarControles } from "./controles.js";
+
+const aviso = document.getElementById("aviso");
+const mostrar = (t) => { aviso.textContent = t; aviso.classList.toggle("oculto", !t); };
+
+const mindar = new MindARThree({
+  container: document.getElementById("ar"),
+  imageTargetSrc: "./alvo_planta.mind",
+  uiLoading: "no",
+  uiScanning: "no",
+  filterMinCF: 0.0001,
+  filterBeta: 0.001,
+});
+const { renderer, scene, camera } = mindar;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+const sol = new THREE.DirectionalLight(0xffffff, 1.4);
+sol.position.set(0.5, 1, 2);
+scene.add(sol);
+
+const enc = await encaixeNaPlanta();
+const predio = criarPredio();
+predio.grupo.scale.setScalar(enc.escala);
+predio.grupo.position.set(enc.x, enc.y, 0);
+
+const ancora = mindar.addAnchor(0);
+ancora.group.add(predio.grupo);
+ancora.onTargetFound = () => mostrar("");
+ancora.onTargetLost = () => mostrar("Aponte a câmera para a planta impressa");
+
+criarControles(predio);
+
+try {
+  await mindar.start();
+  mostrar("Aponte a câmera para a planta impressa");
+} catch (e) {
+  mostrar("Não foi possível abrir a câmera. Permita o acesso à câmera e use um endereço https.");
+  console.error(e);
+}
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+</script>
+</body>
+</html>
